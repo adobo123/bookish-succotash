@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Guess the Movie Game</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin-top: 50px;
+    background-color: orange; /* Set background to orange */
+    position: relative;
+  }
+
+  /* Add SIGN to the background using a pseudo-element */
+  body::before {
+    content: "SIGN";
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 10em;
+    color: rgba(255, 255, 255, 0.2); /* semi-transparent white */
+    pointer-events: none; /* allow clicks through */
+    z-index: -1; /* behind content */
+    font-weight: bold;
+  }
+
+  #game-container {
+    max-width: 500px;
+    margin: auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  #hint {
+    font-size: 1.2em;
+    margin: 20px 0;
+  }
+  #timer {
+    font-weight: bold;
+    margin: 10px 0;
+  }
+  #result {
+    margin-top: 20px;
+    font-size: 1.2em;
+  }
+  #restartBtn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 1em;
+  }
+</style>
+</head>
+<body>
+<div id="game-container">
+  <h1>Guess the Movie!</h1>
+  <div id="hint">Hint: </div>
+  <input type="text" id="guessInput" placeholder="Your Guess" />
+  <button onclick="submitGuess()">Guess</button>
+  <div id="timer">Time left: 30</div>
+  <div id="result"></div>
+  <button id="restartBtn" onclick="startGame()">Restart Game</button>
+</div>
+
+<script>
+  const movies = [
+    { title: "Interstellar", hint: "A famous sci-fi movie about space travel" },
+    { title: "Titanic", hint: "A romantic movie set on a sinking ship" },
+    { title: "The Lion King", hint: "An animated movie about a lion cub's journey" },
+    { title: "Jurassic Park", hint: "Dinosaurs are brought back to life" },
+    { title: "The Matrix", hint: "A movie about a simulated reality" }
+  ];
+
+  let currentMovie = null;
+  let timeLeft = 30; // Set to 30 seconds
+  let timerId = null;
+
+  function startGame() {
+    // Reset states
+    document.body.style.backgroundColor = 'orange'; // Ensure background stays orange
+    document.getElementById('guessInput').disabled = false;
+    document.getElementById('guessInput').value = '';
+    document.getElementById('result').innerText = '';
+    document.getElementById('timer').innerText = `Time left: ${timeLeft}`;
+    // Pick a random movie
+    currentMovie = movies[Math.floor(Math.random() * movies.length)];
+    document.getElementById('hint').innerText = `Hint: ${currentMovie.hint}`;
+    timeLeft = 30; // Reset timer
+    // Start timer
+    clearInterval(timerId);
+    timerId = setInterval(updateTimer, 1000);
+  }
+
+  function updateTimer() {
+    timeLeft--;
+    document.getElementById('timer').innerText = `Time left: ${timeLeft}`;
+    if (timeLeft <= 0) {
+      clearInterval(timerId);
+      endGame(false);
+    }
+  }
+
+  function submitGuess() {
+    const guess = document.getElementById('guessInput').value.trim();
+    if (guess.toLowerCase() === currentMovie.title.toLowerCase()) {
+      clearInterval(timerId);
+      endGame(true);
+    }
+  }
+
+  function endGame(won) {
+    if (won) {
+      document.getElementById('result').innerText = "Congratulations! You guessed it right!";
+    } else {
+      document.getElementById('result').innerText = `GAME OVER SIGNEE! The movie was "${currentMovie.title}".`;
+    }
+    document.getElementById('guessInput').disabled = true;
+  }
+
+  // Initialize the first game on page load
+  window.onload = startGame;
+</script>
+</body>
+</html>
